@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قائمة السوق</title>
+<style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+  body { background: #f0f4f8; margin: 0; padding: 15px; }
+  .box { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+  h1 { text-align: center; color: #16a34a; margin: 0 0 5px; }
+  p { text-align: center; color: #666; font-size: 14px; }
+  input, select { width: 100%; padding: 12px; margin: 5px 0; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 16px; }
+  button.add { width: 100%; padding: 13px; background: #16a34a; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  .item { display: flex; justify-content: space-between; align-items: center; background: #f9fafb; padding: 12px; margin-top: 10px; border-radius: 12px; }
+  .item.done { opacity: 0.5; text-decoration: line-through; }
+  .total { text-align: center; background: #dcfce7; padding: 15px; border-radius: 12px; margin-top: 15px; font-size: 20px; font-weight: bold; color: #166534; }
+  .del { background: #ef4444; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+  .check { background: #22c55e; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; margin-left: 5px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🛒 قائمة السوق</h1>
+  <p>اكتب حاجاتك قبل ما تمشي السوق</p>
+
+  <input id="name" placeholder="اسم الحاجة... مثلا طماطم">
+  <input id="price" type="number" placeholder="السعر">
+  <input id="qty" type="number" value="1" placeholder="الكمية">
+  <select id="cat">
+    <option>🥦 خضار وفواكه</option>
+    <option>🥩 لحوم</option>
+    <option>🛍️ بقالة</option>
+    <option>🧼 نظافة</option>
+    <option>🍞 مخبوزات</option>
+    <option>أخرى</option>
+  </select>
+  <button class="add" onclick="addItem()">+ أضف للقائمة</button>
+
+  <div id="list"></div>
+  <div class="total" id="total">الإجمالي: 0 جنيه</div>
+  <button class="add" style="background:#ef4444; margin-top:10px;" onclick="clearAll()">مسح الكل</button>
+</div>
+
+<script>
+let items = JSON.parse(localStorage.getItem('souq') || '[]');
+function save(){ localStorage.setItem('souq', JSON.stringify(items)); show(); }
+function addItem(){
+  let n = document.getElementById('name').value;
+  let p = Number(document.getElementById('price').value);
+  let q = Number(document.getElementById('qty').value) || 1;
+  let c = document.getElementById('cat').value;
+  if(!n || !p) return alert('اكتب الاسم والسعر!');
+  items.push({name:n, price:p, qty:q, cat:c, done:false});
+  document.getElementById('name').value=''; document.getElementById('price').value='';
+  save();
+}
+function show(){
+  let html=''; let total=0;
+  items.forEach((it,i)=>{
+    let sum = it.price * it.qty; total += sum;
+    html += `<div class="item ${it.done?'done':''}">
+      <div><b>${it.name}</b><br><small>${it.cat} - ${it.qty} × ${it.price} = ${sum}</small></div>
+      <div><button class="check" onclick="toggle(${i})">✓</button><button class="del" onclick="remove(${i})">x</button></div>
+    </div>`;
+  });
+  document.getElementById('list').innerHTML = html;
+  document.getElementById('total').innerText = 'الإجمالي: ' + total + ' جنيه';
+}
+function toggle(i){ items[i].done = !items[i].done; save(); }
+function remove(i){ items.splice(i,1); save(); }
+function clearAll(){ if(confirm('تمسح الكل؟')){ items=[]; save(); } }
+show();
+</script>
+</body>
+</html>
